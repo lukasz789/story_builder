@@ -3,3 +3,7 @@ packages:
   - services/backend
   - packages/contracts
   - infrastructure
+allowBuilds:
+  esbuild@0.28.2: true
+overrides:
+  'terser@>=5.0.0 <5.51.3': 5.51.3

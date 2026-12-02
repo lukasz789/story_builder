@@ -1,4 +1,19 @@
 {
   "name": "@storyverse/web",
-  "private": true
+  "private": true,
+  "scripts": {
+    "build": "next build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.4",
+    "next": "16.4.6",
+    "next-auth": "4.24.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/aws": "4.2.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
 }

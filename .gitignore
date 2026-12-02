@@ -1,4 +1,6 @@
 node_modules/
+.next/
+cdk.out/
 
 .env
 .env.*
