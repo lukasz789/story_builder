@@ -1,0 +1,3 @@
+{
+  "app": "node --env-file-if-exists=../.env bin/app.ts"
+}
