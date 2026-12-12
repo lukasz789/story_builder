@@ -1,0 +1,50 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - '**'
+
+# GitHub automatically creates a GITHUB_TOKEN for each job.
+# Allow checkout to read the repository contents.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify app and infrastructure
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.14.0'
+
+      - name: Set up pnpm from package.json
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Install workspace dependencies from lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Check TypeScript types
+        run: pnpm typecheck
+
+      - name: Run Vitest tests
+        # TBA change when tests are added to the repo
+        run: pnpm test --passWithNoTests
+
+      - name: Build Next.js frontend
+        env:
+          API_URL: ' '
+        run: pnpm build
+
+      - name: Generate backend CloudFormation template (CDK synth)
+        env:
+          AWS_REGION: eu-central-1
+          BUDGET_ALERT_EMAIL: dummy@example.invalid
+        run: pnpm cdk:synth storyverse-backend --no-lookups --app 'pnpm exec tsx bin/app.ts'
