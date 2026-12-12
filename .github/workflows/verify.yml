@@ -31,6 +31,13 @@ jobs:
       - name: Install workspace dependencies from lockfile
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SST configuration types
+        env:
+          AWS_REGION: eu-central-1
+        # Without --stage, SST fails when it tries to save the default stage in the missing .sst directory.
+        # Passing --stage ci skips that write.
+        run: pnpm exec sst --config infrastructure/sst/sst.config.ts install --stage ci
+
       - name: Check TypeScript types
         run: pnpm typecheck
 
