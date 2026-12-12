@@ -2,7 +2,7 @@
   "name": "@storyverse/infra",
   "private": true,
   "scripts": {
-    "synth": "cdk synth"
+    "synth": "cd cdk && cdk synth"
   },
   "dependencies": {
     "aws-cdk-lib": "2.278.0",

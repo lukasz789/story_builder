@@ -1,3 +1,0 @@
-{
-  "app": "pnpm exec tsx --env-file=../.env bin/app.ts"
-}

@@ -5,3 +5,9 @@ cdk.out/
 .env
 .env.*
 !.env.example
+
+.sst/
+
+# Next.js and OpenNext generated files
+.open-next/
+next-env.d.ts

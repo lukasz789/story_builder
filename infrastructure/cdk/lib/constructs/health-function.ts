@@ -12,7 +12,7 @@ export class HealthFunction extends Construct {
     super(scope, id);
 
     // Get the absolute path to the repository root.
-    const projectRoot = fileURLToPath(new URL("../../../", import.meta.url));
+    const projectRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     
     // Lambda creates the default CloudWatch log group on its first invocation.
     // CloudWatch retains those logs indefinitely by default.
