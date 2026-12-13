@@ -1,4 +1,10 @@
 {
   "name": "@storyverse/contracts",
-  "private": true
+  "private": true,
+  "exports": {
+    "./api": "./src/api.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
 }
