@@ -208,6 +208,18 @@ describe('list responses', () => {
     expect(publicStoryListSchema.parse(page)).toEqual(page);
   });
 
+  it('accepts an empty page with a next cursor', () => {
+    const page = { items: [], nextCursor: 'opaque-cursor' };
+
+    expect(publicStoryListSchema.parse(page)).toEqual(page);
+  });
+
+  it('rejects a next cursor longer than 512 characters', () => {
+    const page = { items: [], nextCursor: 'a'.repeat(513) };
+
+    expect(publicStoryListSchema.safeParse(page).success).toBe(false);
+  });
+
   it('accepts a full final page', () => {
     const page = {
       items: Array.from({ length: 20 }, () => story),

@@ -21,9 +21,7 @@ function createListResponseSchema<ItemSchema extends z.ZodType>(
     // item it checked on page 2 (LastEvaluatedKey) to know where to resume.
     // We encode that key and the query details in one string so the frontend
     // can send it back in the URL. A null cursor means there are no more pages.
-    // ---
-    // TODO - Set a size limit once the cursor encoding is defined.
-    nextCursor: z.string().min(1).nullable(),
+    nextCursor: z.string().min(1).max(512).nullable(),
   });
 }
 
