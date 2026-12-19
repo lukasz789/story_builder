@@ -188,12 +188,24 @@ importers:
 
   .:
     devDependencies:
+      '@aws-sdk/client-dynamodb':
+        specifier: 3.1183.0
+        version: 3.1183.0
+      '@aws-sdk/lib-dynamodb':
+        specifier: 3.1183.0
+        version: 3.1183.0(@aws-sdk/client-dynamodb@3.1183.0)
+      '@storyverse/contracts':
+        specifier: workspace:*
+        version: link:packages/contracts
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
       sst:
         specifier: 4.17.2
         version: 4.17.2
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
       typescript:
         specifier: 7.0.2
         version: 7.0.2

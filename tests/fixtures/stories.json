@@ -1,0 +1,28 @@
+{
+  "storyId": "10000000-0000-4000-8000-000000000001",
+  "authorId": "20000000-0000-4000-8000-000000000001",
+  "title": "The Lost Compass",
+  "root": {
+    "chapterId": "30000000-0000-4000-8000-000000000001",
+    "title": "The Mysterious Map",
+    "content": "Mia unfolded the map. Her compass pointed both into the forest and across the river.",
+    "imagePath": "fixtures/map.png",
+    "publishedAt": "2026-12-01T10:00:00.000Z"
+  },
+  "children": [
+    {
+      "chapterId": "30000000-0000-4000-8000-000000000002",
+      "title": "Into the Forest",
+      "content": "Mia found a tiny door in an old oak. Someone knocked from inside.",
+      "imagePath": "fixtures/forest.png",
+      "publishedAt": "2026-12-01T11:00:00.000Z"
+    },
+    {
+      "chapterId": "30000000-0000-4000-8000-000000000003",
+      "title": "Across the River",
+      "content": "As Mia rowed across the river, lights flickered in a village beneath her boat.",
+      "imagePath": "fixtures/river.png",
+      "publishedAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

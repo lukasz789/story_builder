@@ -1,6 +1,7 @@
 node_modules/
 .next/
 cdk.out/
+infrastructure/cdk/*.outputs.json
 
 .env
 .env.*
