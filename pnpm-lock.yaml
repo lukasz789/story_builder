@@ -274,6 +274,9 @@ importers:
       '@aws-sdk/lib-dynamodb':
         specifier: 3.1183.0
         version: 3.1183.0(@aws-sdk/client-dynamodb@3.1183.0)
+      '@storyverse/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       zod:
         specifier: 4.6.7
         version: 4.6.7

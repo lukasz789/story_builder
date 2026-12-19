@@ -7,9 +7,12 @@ import {
   StreamViewType,
   Table,
 } from 'aws-cdk-lib/aws-dynamodb';
+import type { ITable } from 'aws-cdk-lib/aws-dynamodb';
 import type { Construct } from 'constructs';
 
 export class DataStack extends Stack {
+  public readonly storiesTable: ITable;
+
   constructor(scope: Construct, id: string, props: StackProps) {
     super(scope, id, props);
 
@@ -26,6 +29,8 @@ export class DataStack extends Stack {
       // Retain the table when the stack is deleted to prevent accidental data loss
       removalPolicy: RemovalPolicy.RETAIN,
     });
+
+    this.storiesTable = table;
 
     const indexes = [
       { indexName: 'AuthorIndex', pk: 'authorPk', sk: 'authorSk' },

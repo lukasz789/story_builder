@@ -23,10 +23,11 @@ new BudgetStack(app, 'storyverse-budget', {
   alertEmail: budgetAlertEmail,
 });
 
-new BackendStack(app, 'storyverse-backend', {
+const dataStack = new DataStack(app, 'storyverse-data', {
   env: { region: awsRegion },
 });
 
-new DataStack(app, 'storyverse-data', {
+new BackendStack(app, 'storyverse-backend', {
   env: { region: awsRegion },
+  storiesTable: dataStack.storiesTable,
 });

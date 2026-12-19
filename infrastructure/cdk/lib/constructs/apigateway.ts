@@ -1,10 +1,12 @@
-import { HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
-import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
-import type { IFunction } from "aws-cdk-lib/aws-lambda";
-import { Construct } from "constructs";
+import { HttpApi, HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2';
+import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
+import type { IFunction } from 'aws-cdk-lib/aws-lambda';
+import { Construct } from 'constructs';
 
 interface ApiGatewayProps {
   healthFunction: IFunction;
+  getStoryFunction: IFunction;
+  getChapterFunction: IFunction;
 }
 
 export class ApiGateway extends Construct {
@@ -13,16 +15,37 @@ export class ApiGateway extends Construct {
   constructor(scope: Construct, id: string, props: ApiGatewayProps) {
     super(scope, id);
 
-    const api = new HttpApi(this, "HttpApi", {
-      apiName: "storyverse-api",
+    const api = new HttpApi(this, 'HttpApi', {
+      apiName: 'storyverse-api',
     });
 
     api.addRoutes({
-      path: "/health",
+      path: '/health',
       methods: [HttpMethod.GET],
-      integration: new HttpLambdaIntegration("HealthIntegration", props.healthFunction),
+      integration: new HttpLambdaIntegration(
+        'HealthIntegration',
+        props.healthFunction,
+      ),
     });
-    
+
+    api.addRoutes({
+      path: '/stories/{storyId}',
+      methods: [HttpMethod.GET],
+      integration: new HttpLambdaIntegration(
+        'GetStoryIntegration',
+        props.getStoryFunction,
+      ),
+    });
+
+    api.addRoutes({
+      path: '/stories/{storyId}/chapters/{chapterId}',
+      methods: [HttpMethod.GET],
+      integration: new HttpLambdaIntegration(
+        'GetChapterIntegration',
+        props.getChapterFunction,
+      ),
+    });
+
     this.endpoint = api.apiEndpoint;
   }
 }
