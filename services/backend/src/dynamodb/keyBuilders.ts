@@ -114,10 +114,25 @@ function timeSortKey(date: Date, id: string) {
   return `${date.toISOString()}#${id}`;
 }
 
+/*
+Partition keys used to query global secondary indexes.
+*/
+export const gsiPartitionKeys = {
+  author(authorId: string) {
+    return `AUTHOR#${authorId}`;
+  },
+
+  parent(storyId: string, parentChapterId: string) {
+    return `PARENT#${storyId}#${parentChapterId}`;
+  },
+
+  feed: 'FEED#GLOBAL',
+} as const;
+
 export const gsiKeys = {
   author(authorId: string, storyId: string, publishedAt: Date) {
     return {
-      authorPk: `AUTHOR#${authorId}`,
+      authorPk: gsiPartitionKeys.author(authorId),
       authorSk: timeSortKey(publishedAt, storyId),
     };
   },
@@ -129,14 +144,14 @@ export const gsiKeys = {
     publishedAt: Date,
   ) {
     return {
-      parentPk: `PARENT#${storyId}#${parentChapterId}`,
+      parentPk: gsiPartitionKeys.parent(storyId, parentChapterId),
       parentSk: timeSortKey(publishedAt, chapterId),
     };
   },
 
   feed(storyId: string, publishedAt: Date) {
     return {
-      feedPk: 'FEED#GLOBAL',
+      feedPk: gsiPartitionKeys.feed,
       feedSk: timeSortKey(publishedAt, storyId),
     };
   },

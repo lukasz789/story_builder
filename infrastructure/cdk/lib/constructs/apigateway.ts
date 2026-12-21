@@ -7,6 +7,9 @@ interface ApiGatewayProps {
   healthFunction: IFunction;
   getStoryFunction: IFunction;
   getChapterFunction: IFunction;
+  getFeedFunction: IFunction;
+  getChildrenFunction: IFunction;
+  getAuthorStoriesFunction: IFunction;
 }
 
 export class ApiGateway extends Construct {
@@ -43,6 +46,33 @@ export class ApiGateway extends Construct {
       integration: new HttpLambdaIntegration(
         'GetChapterIntegration',
         props.getChapterFunction,
+      ),
+    });
+
+    api.addRoutes({
+      path: '/feed',
+      methods: [HttpMethod.GET],
+      integration: new HttpLambdaIntegration(
+        'GetFeedIntegration',
+        props.getFeedFunction,
+      ),
+    });
+
+    api.addRoutes({
+      path: '/stories/{storyId}/chapters/{chapterId}/children',
+      methods: [HttpMethod.GET],
+      integration: new HttpLambdaIntegration(
+        'GetChildrenIntegration',
+        props.getChildrenFunction,
+      ),
+    });
+
+    api.addRoutes({
+      path: '/users/{userId}/stories',
+      methods: [HttpMethod.GET],
+      integration: new HttpLambdaIntegration(
+        'GetAuthorStoriesIntegration',
+        props.getAuthorStoriesFunction,
       ),
     });
 

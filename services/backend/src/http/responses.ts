@@ -3,8 +3,16 @@ import {
   errorResponseSchema,
   type ErrorResponse,
   type PublicChapter,
+  type PublicChapterList,
   type PublicStory,
+  type PublicStoryList,
 } from '@storyverse/contracts/api';
+
+type SuccessResponseBody =
+  | PublicStory
+  | PublicChapter
+  | PublicStoryList
+  | PublicChapterList;
 
 const errors = {
   400: {
@@ -32,7 +40,7 @@ function jsonResponse(statusCode: number, body: unknown) {
   };
 }
 
-export function successResponse(data: PublicStory | PublicChapter) {
+export function successResponse(data: SuccessResponseBody) {
   return jsonResponse(200, data);
 }
 

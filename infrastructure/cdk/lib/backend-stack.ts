@@ -26,10 +26,28 @@ export class BackendStack extends Stack {
       storiesTable: props.storiesTable,
     });
 
+    const getFeed = new StoryReadFunction(this, 'GetFeed', {
+      operation: 'get-feed',
+      storiesTable: props.storiesTable,
+    });
+
+    const getChildren = new StoryReadFunction(this, 'GetChildren', {
+      operation: 'get-children',
+      storiesTable: props.storiesTable,
+    });
+
+    const getAuthorStories = new StoryReadFunction(this, 'GetAuthorStories', {
+      operation: 'get-author-stories',
+      storiesTable: props.storiesTable,
+    });
+
     const api = new ApiGateway(this, 'ApiGateway', {
       healthFunction: health.lambda,
       getStoryFunction: getStory.lambda,
       getChapterFunction: getChapter.lambda,
+      getFeedFunction: getFeed.lambda,
+      getChildrenFunction: getChildren.lambda,
+      getAuthorStoriesFunction: getAuthorStories.lambda,
     });
 
     // Applies to all resources in this stack that support tags.
