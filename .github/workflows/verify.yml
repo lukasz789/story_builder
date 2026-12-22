@@ -54,4 +54,7 @@ jobs:
         env:
           AWS_REGION: eu-central-1
           BUDGET_ALERT_EMAIL: dummy@example.invalid
+          COGNITO_DOMAIN_PREFIX: storyverse-ci
+          GOOGLE_CLIENT_ID: dummy.apps.googleusercontent.com
+          FRONTEND_URL: https://storyverse.example.invalid
         run: pnpm cdk:synth storyverse-backend --no-lookups --app 'pnpm exec tsx bin/app.ts'
