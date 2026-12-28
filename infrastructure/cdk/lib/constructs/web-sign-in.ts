@@ -54,6 +54,7 @@ export class WebSignIn extends Construct {
       },
     });
 
+    // TODO: localhost:3000 is only needed for development. Remove later...
     const frontendUrls = ['http://localhost:3000', props.frontendUrl];
 
     const client = new UserPoolClient(this, 'Client', {

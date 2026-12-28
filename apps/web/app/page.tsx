@@ -1,3 +1,5 @@
+import AuthControls from './AuthControls';
+
 // https://nextjs.org/docs/app/guides/caching-without-cache-components
 
 async function isBackendHealthy(apiUrl: string): Promise<boolean> {
@@ -23,8 +25,12 @@ export default async function HomePage() {
   return (
     <main>
       <h1>StoryVerse</h1>
+      <AuthControls />
+
       {backendHealthy !== undefined && (
-        <p>{backendHealthy ? 'Backend check passed.' : 'Backend check failed.'}</p>
+        <p>
+          {backendHealthy ? 'Backend check passed.' : 'Backend check failed.'}
+        </p>
       )}
     </main>
   );

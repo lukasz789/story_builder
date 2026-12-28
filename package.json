@@ -6,6 +6,7 @@
     "node": "26.x"
   },
   "scripts": {
+    "dev": "pnpm --env-file .env --filter @storyverse/web exec next dev",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build": "pnpm --filter @storyverse/web run build",
