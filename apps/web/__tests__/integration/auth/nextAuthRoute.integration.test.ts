@@ -9,7 +9,7 @@ import { requireAccessToken } from '../../../lib/auth/session';
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../../../lib/auth/cognitoClientSecret', () => ({
+vi.mock('../../../lib/auth/internal/cognitoClientSecret', () => ({
   getCognitoClientSecret: async () => 'test-client-secret',
 }));
 

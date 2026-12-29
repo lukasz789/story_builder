@@ -16,6 +16,9 @@ interface AuthStackProps extends StackProps {
 }
 
 export class AuthStack extends Stack {
+  public readonly cognitoIssuer: string;
+  public readonly cognitoClientId: string;
+
   constructor(scope: Construct, id: string, props: AuthStackProps) {
     super(scope, id, props);
 
@@ -76,14 +79,17 @@ export class AuthStack extends Stack {
       generateScope: OAuthScope.resourceServer(resourceServer, generateScope),
     });
 
+    this.cognitoIssuer = userPool.userPoolProviderUrl;
+    this.cognitoClientId = webSignIn.clientId;
+
     Tags.of(this).add('Project', 'storyverse');
 
     new CfnOutput(this, 'CognitoIssuer', {
-      value: userPool.userPoolProviderUrl,
+      value: this.cognitoIssuer,
     });
 
     new CfnOutput(this, 'CognitoClientId', {
-      value: webSignIn.clientId,
+      value: this.cognitoClientId,
     });
 
     new CfnOutput(this, 'CognitoClientSecretArn', {

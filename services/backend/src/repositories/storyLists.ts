@@ -9,8 +9,7 @@ import {
 import { getStoriesTableName } from '../config/environment.js';
 import { readItemsInQueryOrder } from '../dynamodb/batchGet.js';
 import { documentClient } from '../dynamodb/client.js';
-import { cursors } from '../dynamodb/cursor.js';
-import type { createCursor } from '../dynamodb/cursorCodec.js';
+import { cursors, type Cursor } from '../dynamodb/cursor.js';
 import { gsiPartitionKeys, tableKeys } from '../dynamodb/keyBuilders.js';
 import {
   mapPublishedChapter,
@@ -25,10 +24,7 @@ const partitionKeyNames = {
 
 export class InvalidCursorError extends Error {}
 
-function decodeCursor(
-  cursor: ReturnType<typeof createCursor>,
-  encodedCursor?: string,
-) {
+function decodeCursor(cursor: Cursor, encodedCursor?: string) {
   try {
     return cursor.decode(encodedCursor);
   } catch {

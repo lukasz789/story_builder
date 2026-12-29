@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { createCursor } from './cursorCodec.js';
+import { createCursor } from './internal/cursorCodec.js';
 import { gsiKeys, tableKeys } from './keyBuilders.js';
+
+export type Cursor = ReturnType<typeof createCursor>;
 
 /*
 ------------------------------------------------------------------------------

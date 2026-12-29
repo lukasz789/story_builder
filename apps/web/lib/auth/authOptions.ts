@@ -4,7 +4,7 @@ import type { NextAuthOptions } from 'next-auth';
 import CognitoProvider from 'next-auth/providers/cognito';
 import { z } from 'zod';
 
-import { getCognitoClientSecret } from './cognitoClientSecret';
+import { getCognitoClientSecret } from './internal/cognitoClientSecret';
 import { getActiveCognitoSession } from './session';
 
 const cognitoConfigSchema = z.object({

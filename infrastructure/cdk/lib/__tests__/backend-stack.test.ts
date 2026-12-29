@@ -19,13 +19,19 @@ const storiesTable = Table.fromTableArn(
   tableArn,
 );
 
+const cognitoIssuer =
+  'https://cognito-idp.eu-central-1.amazonaws.com/eu-central-1_TEST';
+const cognitoClientId = 'test-client-id';
+
 const stack = new BackendStack(app, 'TestBackendStack', {
   env: { region: 'eu-central-1' },
   storiesTable,
+  cognitoIssuer,
+  cognitoClientId,
 });
 
 const template = Template.fromStack(stack);
-const { Resources } = template.toJSON();
+const { Resources, Outputs } = template.toJSON();
 
 function getLambdaId(functionName: string) {
   return template.getResourceId('AWS::Lambda::Function', {
@@ -65,6 +71,42 @@ function getDynamoDbPermissions(functionName: string) {
 }
 
 describe('BackendStack', () => {
+  it('generates the API origin secret and exposes only its ARN', () => {
+    const secretId = template.getResourceId('AWS::SecretsManager::Secret', {
+      Properties: {
+        Name: 'storyverse/api-origin-secret',
+      },
+    });
+
+    const secret = Resources[secretId].Properties;
+
+    expect(secret.GenerateSecretString).toMatchObject({
+      PasswordLength: 64,
+      ExcludePunctuation: true,
+      IncludeSpace: false,
+    });
+
+    expect(secret.SecretString).toBeUndefined();
+
+    expect(Outputs.ApiOriginSecretArn.Value).toEqual({
+      Ref: secretId,
+    });
+  });
+
+  it('configures JWT authorization for Cognito tokens', () => {
+    const apiId = template.getResourceId('AWS::ApiGatewayV2::Api');
+
+    template.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
+      ApiId: { Ref: apiId },
+      AuthorizerType: 'JWT',
+      IdentitySource: ['$request.header.Authorization'],
+      JwtConfiguration: {
+        Issuer: cognitoIssuer,
+        Audience: [cognitoClientId],
+      },
+    });
+  });
+
   it.each([
     ['GET /health', 'storyverse-health'],
     ['GET /feed', 'storyverse-get-feed'],

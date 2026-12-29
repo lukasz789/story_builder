@@ -1,9 +1,16 @@
-import { HttpApi, HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2';
+import {
+  HttpApi,
+  HttpAuthorizer,
+  HttpAuthorizerType,
+  HttpMethod,
+} from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import type { IFunction } from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
 
 interface ApiGatewayProps {
+  cognitoIssuer: string;
+  cognitoClientId: string;
   healthFunction: IFunction;
   getStoryFunction: IFunction;
   getChapterFunction: IFunction;
@@ -20,6 +27,16 @@ export class ApiGateway extends Construct {
 
     const api = new HttpApi(this, 'HttpApi', {
       apiName: 'storyverse-api',
+    });
+
+    // API Gateway verifies Cognito JWTs before invoking protected Lambdas.
+    // Public routes remain accessible without authentication.
+    new HttpAuthorizer(this, 'CognitoAuthorizer', {
+      httpApi: api,
+      type: HttpAuthorizerType.JWT,
+      identitySource: ['$request.header.Authorization'],
+      jwtIssuer: props.cognitoIssuer,
+      jwtAudience: [props.cognitoClientId],
     });
 
     api.addRoutes({

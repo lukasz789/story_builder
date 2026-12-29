@@ -4,7 +4,7 @@ const send = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../../aws/secretsManagerClient', () => ({
+vi.mock('../../../aws/secretsManagerClient', () => ({
   secretsManagerClient: { send },
 }));
 

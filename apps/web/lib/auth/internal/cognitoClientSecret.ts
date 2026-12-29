@@ -4,7 +4,7 @@ import 'server-only';
 import { GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { z } from 'zod';
 
-import { secretsManagerClient } from '../aws/secretsManagerClient';
+import { secretsManagerClient } from '../../aws/secretsManagerClient';
 
 const cacheDurationMs = 5 * 60 * 1000;
 

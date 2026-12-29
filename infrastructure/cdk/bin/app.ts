@@ -53,7 +53,7 @@ new BudgetStack(app, 'storyverse-budget', {
   alertEmail: budgetAlertEmail,
 });
 
-new AuthStack(app, 'storyverse-auth', {
+const authStack = new AuthStack(app, 'storyverse-auth', {
   env: { region: awsRegion },
   domainPrefix: cognitoDomainPrefix,
   googleClientId,
@@ -67,4 +67,6 @@ const dataStack = new DataStack(app, 'storyverse-data', {
 new BackendStack(app, 'storyverse-backend', {
   env: { region: awsRegion },
   storiesTable: dataStack.storiesTable,
+  cognitoIssuer: authStack.cognitoIssuer,
+  cognitoClientId: authStack.cognitoClientId,
 });
