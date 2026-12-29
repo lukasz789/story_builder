@@ -2,6 +2,7 @@ packages:
   - apps/web
   - services/backend
   - packages/contracts
+  - packages/shared-utils
   - infrastructure
 allowBuilds:
   esbuild@0.28.2: true

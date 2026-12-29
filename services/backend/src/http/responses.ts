@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
+  apiErrors,
   errorResponseSchema,
-  type ErrorResponse,
   type PublicChapter,
   type PublicChapterList,
   type PublicStory,
@@ -13,29 +13,6 @@ type SuccessResponseBody =
   | PublicChapter
   | PublicStoryList
   | PublicChapterList;
-
-const errors = {
-  400: {
-    code: 'VALIDATION_ERROR',
-    message: 'Invalid request parameters.',
-  },
-  401: {
-    code: 'UNAUTHORIZED',
-    message: 'Authentication required.',
-  },
-  403: {
-    code: 'FORBIDDEN',
-    message: 'Access denied.',
-  },
-  404: {
-    code: 'NOT_FOUND',
-    message: 'Resource not found.',
-  },
-  503: {
-    code: 'SERVICE_UNAVAILABLE',
-    message: 'Service temporarily unavailable.',
-  },
-} satisfies Record<number, ErrorResponse['error']>;
 
 /*
 Formats the HTTP response returned by Lambda to API Gateway.
@@ -52,9 +29,9 @@ export function successResponse(data: SuccessResponseBody) {
   return jsonResponse(200, data);
 }
 
-export function errorResponse(statusCode: keyof typeof errors) {
+export function errorResponse(statusCode: keyof typeof apiErrors) {
   const body = errorResponseSchema.parse({
-    error: errors[statusCode],
+    error: apiErrors[statusCode],
     correlationId: randomUUID(),
   });
 

@@ -6,6 +6,7 @@
     "@aws-sdk/client-secrets-manager": "3.1183.0",
     "@aws-sdk/lib-dynamodb": "3.1183.0",
     "@storyverse/contracts": "workspace:*",
+    "@storyverse/shared-utils": "workspace:*",
     "zod": "4.6.7"
   }
 }

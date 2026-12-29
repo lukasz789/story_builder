@@ -9,6 +9,8 @@ Shared schemas
 // 550e8400-e29b-41d4-a716-446655440000 -> OK
 export const uuidSchema = z.uuid();
 
+export const cursorSchema = z.string().min(1).max(512);
+
 // 2026-12-13T10:30:00.000Z -> OK
 const utcTimestampSchema = z.iso.datetime();
 
@@ -21,7 +23,7 @@ function createListResponseSchema<ItemSchema extends z.ZodType>(
     // item it checked on page 2 (LastEvaluatedKey) to know where to resume.
     // We encode that key and the query details in one string so the frontend
     // can send it back in the URL. A null cursor means there are no more pages.
-    nextCursor: z.string().min(1).max(512).nullable(),
+    nextCursor: cursorSchema.nullable(),
   });
 }
 
@@ -137,12 +139,7 @@ Generation jobs (GET)
 ------------------------------------------------------------------------------
 */
 
-const jobStatusSchema = z.enum([
-  'PENDING',
-  'RUNNING',
-  'COMPLETED',
-  'FAILED',
-]);
+const jobStatusSchema = z.enum(['PENDING', 'RUNNING', 'COMPLETED', 'FAILED']);
 
 const jobStageSchema = z.enum([
   'QUEUED',
@@ -153,10 +150,7 @@ const jobStageSchema = z.enum([
   'PUBLISH',
 ]);
 
-const jobErrorCodeSchema = z.enum([
-  'CONTENT_REJECTED',
-  'GENERATION_FAILED',
-]);
+const jobErrorCodeSchema = z.enum(['CONTENT_REJECTED', 'GENERATION_FAILED']);
 
 // Response schema for GET /jobs/{jobId}
 // -> FE will be polling this endpoint to check the status of the generation job
@@ -186,15 +180,41 @@ API errors
 */
 
 // TODO - maybe will not be fully used, but for now we can keep it here for reference...
-const apiErrorCodeSchema = z.enum([
-  'VALIDATION_ERROR',
-  'UNAUTHORIZED',
-  'FORBIDDEN',
-  'NOT_FOUND',
-  'IDEMPOTENCY_CONFLICT',
-  'QUOTA_EXCEEDED',
-  'SERVICE_UNAVAILABLE',
-]);
+export const apiErrors = {
+  400: {
+    code: 'VALIDATION_ERROR',
+    message: 'Invalid request parameters.',
+  },
+  401: {
+    code: 'UNAUTHORIZED',
+    message: 'Authentication required.',
+  },
+  403: {
+    code: 'FORBIDDEN',
+    message: 'Access denied.',
+  },
+  404: {
+    code: 'NOT_FOUND',
+    message: 'Resource not found.',
+  },
+  409: {
+    code: 'IDEMPOTENCY_CONFLICT',
+    message: 'Idempotency key already used for a different request.',
+  },
+  429: {
+    code: 'QUOTA_EXCEEDED',
+    message: 'Generation quota exceeded.',
+  },
+  503: {
+    code: 'SERVICE_UNAVAILABLE',
+    message: 'Service temporarily unavailable.',
+  },
+} as const;
+
+// Derive the allowed error codes from the shared HTTP error definitions.
+const apiErrorCodeSchema = z.enum(
+  Object.values(apiErrors).map(({ code }) => code),
+);
 
 export const errorResponseSchema = z.strictObject({
   error: z.strictObject({

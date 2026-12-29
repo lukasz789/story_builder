@@ -1,0 +1,13 @@
+{
+  "name": "@storyverse/shared-utils",
+  "private": true,
+  "exports": {
+    "./apiOriginSecret": {
+      "types": "./src/apiOriginSecret.ts",
+      "node": "./src/apiOriginSecret.ts"
+    }
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "3.1183.0"
+  }
+}

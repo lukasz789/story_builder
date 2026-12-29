@@ -4,7 +4,10 @@ import { encode } from 'next-auth/jwt';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requireAccessToken } from '../../../lib/auth/session';
+import {
+  AuthenticationRequiredError,
+  requireAccessToken,
+} from '../../../lib/auth/session';
 
 vi.mock('server-only', () => ({}));
 
@@ -58,14 +61,31 @@ describe('requireAccessToken', () => {
   it('rejects an expired access token', async () => {
     await setSessionCookie(Date.now());
 
-    await expect(requireAccessToken()).rejects.toThrow(
-      'Authentication required.',
+    await expect(requireAccessToken()).rejects.toBeInstanceOf(
+      AuthenticationRequiredError,
     );
   });
 
   it('rejects requests without a session cookie', async () => {
-    await expect(requireAccessToken()).rejects.toThrow(
-      'Authentication required.',
+    await expect(requireAccessToken()).rejects.toBeInstanceOf(
+      AuthenticationRequiredError,
     );
   });
+
+  it.each([
+    ['missing', undefined],
+    ['blank', '   '],
+  ])(
+    'rejects a %s NEXTAUTH_SECRET as a configuration error',
+    async (_, value) => {
+      vi.stubEnv('NEXTAUTH_SECRET', value);
+
+      const result = requireAccessToken();
+
+      await expect(result).rejects.toThrow('Missing NEXTAUTH_SECRET.');
+      await expect(result).rejects.not.toBeInstanceOf(
+        AuthenticationRequiredError,
+      );
+    },
+  );
 });

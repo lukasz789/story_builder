@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 import { z } from 'zod';
 
+export class AuthenticationRequiredError extends Error {}
+
 const cognitoSessionSchema = z.object({
   accessToken: z.string().min(1),
   accessTokenExpiresAt: z.int().positive(),
@@ -25,6 +27,10 @@ export function getActiveCognitoSession(token: JWT | null) {
  * Next.js request, so no user ID or request argument is needed.
  */
 export async function requireAccessToken(): Promise<string> {
+  if (!process.env.NEXTAUTH_SECRET?.trim()) {
+    throw new Error('Missing NEXTAUTH_SECRET.');
+  }
+
   const cognitoSession = await getServerSession({
     session: {
       strategy: 'jwt',
@@ -40,7 +46,7 @@ export async function requireAccessToken(): Promise<string> {
   });
 
   if (!cognitoSession) {
-    throw new Error('Authentication required.');
+    throw new AuthenticationRequiredError('Authentication required.');
   }
 
   return cognitoSession.accessToken;

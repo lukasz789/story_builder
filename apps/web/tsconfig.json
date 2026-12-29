@@ -9,6 +9,9 @@
     "module": "preserve",
     "isolatedModules": true,
     "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./*"]
+    },
     "plugins": [{ "name": "next" }]
   },
   "include": [

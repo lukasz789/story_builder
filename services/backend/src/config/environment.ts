@@ -7,13 +7,3 @@ export function getStoriesTableName() {
 
   return tableName;
 }
-
-export function getApiOriginSecretArn() {
-  const secretArn = process.env.API_ORIGIN_SECRET_ARN?.trim();
-
-  if (!secretArn) {
-    throw new Error('Missing API_ORIGIN_SECRET_ARN.');
-  }
-
-  return secretArn;
-}

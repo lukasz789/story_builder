@@ -6,6 +6,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "3.1183.0",
+    "@storyverse/contracts": "workspace:*",
+    "@storyverse/shared-utils": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "next": "16.4.6",
     "next-auth": "4.24.15",

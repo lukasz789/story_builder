@@ -1,110 +1,49 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getApiOriginSecret } from '@storyverse/shared-utils/apiOriginSecret';
+import { isValidApiOriginSecret } from '../apiOriginSecret.js';
 
-const sendMock = vi.hoisted(() => vi.fn());
+// Keep the actual format validation and mock only secret retrieval.
+vi.mock(
+  import('@storyverse/shared-utils/apiOriginSecret'),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    getApiOriginSecret: vi.fn(),
+  }),
+);
 
-vi.mock('@aws-sdk/client-secrets-manager', async (importOriginal) => {
-  const sdk =
-    await importOriginal<typeof import('@aws-sdk/client-secrets-manager')>();
-
-  return {
-    GetSecretValueCommand: sdk.GetSecretValueCommand,
-    SecretsManagerClient: class {
-      send = sendMock;
-    },
-  };
-});
-
-const secretArn =
-  'arn:aws:secretsmanager:eu-central-1:123456789012:secret:test';
+const getSecret = vi.mocked(getApiOriginSecret);
 
 const secret = 'A'.repeat(64);
-const rotatedSecret = 'B'.repeat(64);
-
-let secrets: typeof import('../apiOriginSecret.js');
-
-beforeEach(async () => {
-  // Load a fresh module so each test starts with an empty cache.
-  vi.resetModules();
-  vi.stubEnv('API_ORIGIN_SECRET_ARN', secretArn);
-  sendMock.mockReset();
-
-  secrets = await import('../apiOriginSecret.js');
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-});
+const incorrectSecret = 'B'.repeat(64);
 
 describe('isValidApiOriginSecret', () => {
-  it('accepts the secret stored under the configured ARN', async () => {
-    sendMock.mockResolvedValueOnce({ SecretString: secret });
+  beforeEach(() => {
+    getSecret.mockReset();
+    getSecret.mockResolvedValue(secret);
+  });
 
-    expect(await secrets.isValidApiOriginSecret(secret)).toBe(true);
-
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        input: { SecretId: secretArn },
-      }),
-    );
+  it('accepts the correct origin secret', async () => {
+    expect(await isValidApiOriginSecret(secret)).toBe(true);
   });
 
   it('rejects an incorrect secret of the same length', async () => {
-    sendMock.mockResolvedValueOnce({ SecretString: secret });
-
-    expect(await secrets.isValidApiOriginSecret(rotatedSecret)).toBe(false);
+    expect(await isValidApiOriginSecret(incorrectSecret)).toBe(false);
   });
 
   it.each([
     ['missing', undefined],
     ['invalid format', 'invalid'],
     ['duplicate headers', `${secret},${secret}`],
-  ])('rejects %s input without accessing Secrets Manager', async (_, value) => {
-    expect(await secrets.isValidApiOriginSecret(value)).toBe(false);
-    expect(sendMock).not.toHaveBeenCalled();
+  ])('rejects %s input without retrieving the secret', async (_, value) => {
+    expect(await isValidApiOriginSecret(value)).toBe(false);
+    expect(getSecret).not.toHaveBeenCalled();
   });
 
-  it('refreshes the cached secret after five minutes', async () => {
-    vi.useFakeTimers();
+  it('propagates secret retrieval failures', async () => {
+    getSecret.mockRejectedValueOnce(new Error('Service unavailable'));
 
-    sendMock
-      .mockResolvedValueOnce({ SecretString: secret })
-      .mockResolvedValueOnce({ SecretString: rotatedSecret });
-
-    expect(await secrets.isValidApiOriginSecret(secret)).toBe(true);
-
-    vi.advanceTimersByTime(4 * 60 * 1000);
-
-    expect(await secrets.isValidApiOriginSecret(secret)).toBe(true);
-    expect(sendMock).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(60 * 1000);
-
-    expect(await secrets.isValidApiOriginSecret(rotatedSecret)).toBe(true);
-    expect(await secrets.isValidApiOriginSecret(secret)).toBe(false);
-    expect(sendMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('rejects missing secret configuration', async () => {
-    vi.stubEnv('API_ORIGIN_SECRET_ARN', undefined);
-
-    await expect(secrets.isValidApiOriginSecret(secret)).rejects.toThrow();
-
-    expect(sendMock).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['missing SecretString', {}],
-    ['invalid secret format', { SecretString: 'invalid' }],
-  ])('rejects %s in Secrets Manager', async (_, response) => {
-    sendMock.mockResolvedValueOnce(response);
-
-    await expect(secrets.isValidApiOriginSecret(secret)).rejects.toThrow();
-  });
-
-  it('propagates Secrets Manager failures', async () => {
-    sendMock.mockRejectedValueOnce(new Error('Service unavailable'));
-
-    await expect(secrets.isValidApiOriginSecret(secret)).rejects.toThrow();
+    await expect(isValidApiOriginSecret(secret)).rejects.toThrow(
+      'Service unavailable',
+    );
   });
 });
